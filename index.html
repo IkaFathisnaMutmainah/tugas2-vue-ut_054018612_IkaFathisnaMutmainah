@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard SITTA UT</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <nav class="navbar-tugas1">
+        <div class="navbar-container">
+            <div class="brand-section">
+                <img src="assets/ut_logo.webp" alt="Logo UT" class="logo-ut-nav">
+                <span class="brand-title">SITTA UT</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="stok.html" class="menu-item">📚 Informasi Bahan Ajar</a></li>
+                <li><a href="tracking.html" class="menu-item">🚚 Tracking Pengiriman</a></li>
+                <li><a href="#" class="menu-item">Laporan</a></li>
+                <li><a href="#" class="menu-item">Histori Transaksi</a></li>
+                <li><a href="#" class="menu-item">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <main class="welcome-section">
+            <h1 id="greeting-text">Selamat Siang, Ika Fathisna</h1>
+            
+            <p class="lead-text">Selamat datang di Sistem Informasi Tiras dan Transaksi Bahan Ajar Universitas Terbuka (SITTA).</p>
+            <p class="sub-text">Silakan gunakan menu navigasi di atas untuk mengakses fitur.</p>
+        </main>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Universitas Terbuka. All rights reserved.</p>
+    </footer>
+
+    <script>
+        function setGreeting() {
+            const date = new Date();
+            const hour = date.getHours();
+            let greeting = "";
+
+            if (hour >= 5 && hour < 11) {
+                greeting = "Selamat Pagi";
+            } else if (hour >= 11 && hour < 15) {
+                greeting = "Selamat Siang";
+            } else if (hour >= 15 && hour < 18) {
+                greeting = "Selamat Sore";
+            } else {
+                greeting = "Selamat Malam";
+            }
+
+            document.getElementById("greeting-text").innerText = `${greeting}, Ika Fathisna`;
+        }
+        setGreeting();
+    </script>
+</body>
+</html>

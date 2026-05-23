@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SITTA UT - Stok Bahan Ajar</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+<body>
+
+    <div id="app">
+        <nav class="navbar-tugas1">
+        <div class="navbar-container">
+            <div class="brand-section">
+                <img src="assets/ut_logo.webp" alt="Logo UT" class="logo-ut-nav">
+                <span class="brand-title">SITTA UT</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="stok.html" class="menu-item active">📚 Informasi Bahan Ajar</a></li>
+                <li><a href="tracking.html" class="menu-item">🚚 Tracking Pengiriman</a></li>
+                <li><a href="#" class="menu-item">Laporan</a></li>
+                <li><a href="#" class="menu-item">Histori Transaksi</a></li>
+                <li><a href="#" class="menu-item">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <section class="form-section">
+    
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px;">
+        <h3 style="margin: 0; color: #002d72;">
+            <span v-if="isEditMode">📝 Edit Stok Bahan Ajar</span>
+            <span v-else>➕ Tambah Bahan Ajar Baru</span>
+        </h3>
+        <button v-if="isEditMode" class="btn-cancel" @click="resetForm" style="background-color: #64748b; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600;">
+            ❌ Batal Edit
+        </button>
+    </div>
+
+    <div class="form-grid">
+        <div>
+            <label>Kode Mata Kuliah:</label>
+            <input type="text" v-model="newBuku.kode" placeholder="Contoh: MKWI4101">
+        </div>
+        <div>
+            <label>Judul Mata Kuliah:</label>
+            <input type="text" v-model="newBuku.judul" placeholder="Nama Buku / MK">
+        </div>
+        <div>
+            <label>UT-Daerah (UPBJJ):</label>
+            <select v-model="newBuku.upbjj">
+                <option value="">-- Pilih UT Daerah --</option>
+                <option v-for="daerah in upbjjList" :key="daerah" :value="daerah">{{ daerah }}</option>
+            </select>
+        </div>
+        <div>
+            <label>Kategori Mata Kuliah:</label>
+            <input type="text" v-model="newBuku.Kategori" placeholder="Contoh: Mata Kuliah Umum">
+        </div>
+        <div>
+            <label>Lokasi Rak:</label>
+            <input type="text" v-model="newBuku.lokasiRak" placeholder="Contoh: A-12">
+        </div>
+        <div>
+            <label>Jumlah Stok (Qty):</label>
+            <input type="number" v-model.number="newBuku.qty">
+        </div>
+        <div>
+            <label>Safety Stock:</label>
+            <input type="number" v-model.number="newBuku.safety">
+        </div>
+    </div>
+
+    <div v-if="errorForm" style="background-color: #fef2f2; color: #dc2626; padding: 12px; border-radius: 6px; margin-top: 15px; font-size: 14px; border: 1px solid #fca5a5;">
+        ⚠️ {{ errorForm }}
+    </div>
+
+    <div style="margin-top: 20px;">
+        <button class="btn-submit" @click="simpanData" style="background-color: #002d72; color: white; border: none; padding: 10px 24px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 14px;">
+            {{ isEditMode ? 'Update Data Bahan Ajar' : 'Simpan Data Baru' }}
+        </button>
+    </div>
+
+</section>
+
+        <hr>
+
+        <section class="filter-section">
+            <h3>🔍 Filter dan Pengurutan Data</h3>
+            <div class="filter-grid">
+                <div>
+                    <label>Pilih UT-Daerah:</label>
+                    <select v-model="filterDaerah">
+                        <option value="">Semua UT-Daerah</option>
+                        <option v-for="daerah in upbjjList" :key="daerah" :value="daerah">{{ daerah }}</option>
+                    </select>
+                </div>
+
+                <div v-if="filterDaerah">
+                    <label>Pilih Kategori Mata Kuliah:</label>
+                    <select v-model="filterKategori">
+                        <option value="">Semua Kategori</option>
+                        <option v-for="kat in kategoriTersedia" :key="kat" :value="kat">{{ kat }}</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Urutkan Berdasarkan:</label>
+                    <select v-model="sortBy">
+                        <option value="judul">Judul Mata Kuliah</option>
+                        <option value="qty">Jumlah Stok (Qty)</option>
+                        <option value="harga">Harga (jika ada)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="checkbox-container">
+                <label>
+                    <input type="checkbox" v-model="hanyaPerluReorder"> 
+                    ⚠️ Tampilkan hanya yang butuh re-order (Stok Menipis / Kosong)
+                </label>
+            </div>
+
+            <button @click="resetFilter" class="btn-reset">🔄 Reset Filter</button>
+        </section>
+
+        <section class="table-section">
+            <table class="styled-table">
+                <thead>
+                    <tr>
+                        <th>Kode MK / Nama Mata Kuliah</th>
+                        <th>Kategori</th>
+                        <th>UT-Daerah</th>
+                        <th>Lokasi Rak</th>
+                        <th>Stok (Qty)</th>
+                        <th>Safety Stock</th>
+                        <th>Status</th>
+                        <th>Catatan</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+    <tr v-for="(buku, index) in bukuList" :key="index">
+    <td>{{ buku.kode }} - {{ buku.judul }}</td>
+    
+    <td>{{ buku.Kategori }}</td>
+    
+    <td>{{ buku.upbjj }}</td>
+    
+    <td>{{ buku.lokasiRak }}</td>
+    
+    <td>{{ buku.qty }}</td>
+    
+    <td>{{ buku.safety }}</td>
+    
+    <td>
+        <span v-if="buku.qty === 0" style="color: #dc2626; font-weight: bold;">🔴 Kosong</span>
+        <span v-else-if="buku.qty < buku.safety" style="color: #ea580c; font-weight: bold;">🟠 Menipis</span>
+        <span v-else style="color: #16a34a; font-weight: bold;">🟢 Aman</span>
+    </td>
+    
+    <td v-html="buku.catatanHTML"></td>
+    
+    <td>
+        <button @click="pemicuEdit(index)" style="background-color: #002d72; color: #ffffff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: 600;">
+            Edit
+        </button>
+    </td>
+</tr>
+</tbody>
+            </table>
+        </section>
+    </div>
+
+    <script src="js/stok-app.js"></script>
+</body>
+</html>
